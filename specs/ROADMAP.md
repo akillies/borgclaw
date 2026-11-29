@@ -96,9 +96,9 @@ Real-time event coordination between Queen and drones.
 - [ ] Workflow events published to NATS
 - [ ] Dashboard SSE switches from polling to NATS-driven
 
-### 1G. AK-OS Dogfooding
+### 1G. Operator OS Dogfooding
 Point BorgClaw at the real knowledge base.
-- [ ] Set KNOWLEDGE_BASE_PATH to AK-OS files
+- [ ] Set KNOWLEDGE_BASE_PATH to your operator OS files
 - [ ] Configure morning briefing with real Gmail/Calendar queries
 - [ ] Run daily. Find what breaks.
 
@@ -210,7 +210,7 @@ The hive grows beyond one operator.
 | Need Queen IP manually | 1D | mDNS auto-discovery |
 | Manual model installation | 1E | Auto-pull on boot |
 | No real-time coordination | 1F | NATS event bus |
-| Not dogfooded | 1G | AK-OS integration |
+| Not dogfooded | 1G | Operator OS integration |
 | Can't run big models | 2A | Distributed inference (llama.cpp RPC → prima.cpp) |
 | Drones don't learn | 2B | Self-improvement loop |
 | Can't make new drones easily | 2C | Make Disk dashboard button |

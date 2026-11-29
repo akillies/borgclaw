@@ -20,7 +20,7 @@ connected:
   - id: gmail-anthropic
     capability: [search_messages, read_message, read_thread, list_labels, create_draft, list_drafts, get_profile]
     tool: "Anthropic Gmail MCP"
-    node: cowork
+    node: desktop-client
     status: online
     gap: "No send capability (draft only). Upgrade path: gws CLI."
     swappable_with: [gws]
@@ -28,14 +28,14 @@ connected:
   - id: gcal-anthropic
     capability: [list_events, create_event, update_event, delete_event, find_meeting_times, find_free_time]
     tool: "Anthropic Google Calendar MCP"
-    node: cowork
+    node: desktop-client
     status: online
     swappable_with: [gws]
 
   - id: gdrive-anthropic
     capability: [search_drive, fetch_file]
     tool: "Anthropic Google Drive MCP"
-    node: cowork
+    node: desktop-client
     status: online
     gap: "Read only. No upload/write. Upgrade path: gws CLI."
     swappable_with: [gws]
@@ -43,31 +43,31 @@ connected:
   - id: web-search
     capability: [web_search, web_fetch]
     tool: "Built-in Web Search"
-    node: cowork
+    node: desktop-client
     status: online
 
   - id: canva
     capability: [generate_design, export_design, search_designs, edit_design]
     tool: "Canva MCP"
-    node: cowork
+    node: desktop-client
     status: online
 
   - id: figma
     capability: [get_screenshot, get_metadata, get_design_context]
     tool: "Figma MCP"
-    node: cowork
+    node: desktop-client
     status: online
 
   - id: elevenlabs
     capability: [generate_tts, generate_sound_effect, generate_music, play_audio]
     tool: "ElevenLabs MCP"
-    node: cowork
+    node: desktop-client
     status: online
 
   - id: apple-notes
     capability: [list_notes, get_note_content, add_note, update_note]
     tool: "Apple Notes MCP"
-    node: cowork
+    node: desktop-client
     status: unstable
     notes: "Connection drops intermittently."
 

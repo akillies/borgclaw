@@ -108,7 +108,7 @@ Each persona has a compact system prompt (~500 tokens) embedded in the drone bin
 - Tool usage patterns
 - Quality criteria for self-evaluation
 
-The personal AI OS layer (AK-OS, PAI, whatever) injects additional context — voice rules, identity, domain knowledge — on top of the persona prompt. The persona is the capability. The context is the identity.
+The personal AI OS layer (PAI, your own operator OS, whatever) injects additional context — voice rules, identity, domain knowledge — on top of the persona prompt. The persona is the capability. The context is the identity.
 
 ## Implementation
 

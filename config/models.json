@@ -104,7 +104,7 @@
       "runtime": "api",
       "providers": {
         "primary": { "name": "anthropic", "model": "claude-sonnet-4-6", "use_for": ["complex reasoning", "voice-matched writing"] },
-        "escalation": { "name": "anthropic", "model": "claude-opus-4-6", "use_for": ["frontier reasoning", "Ansible analysis"] },
+        "escalation": { "name": "anthropic", "model": "claude-opus-4-6", "use_for": ["frontier reasoning", "deep synthesis"] },
         "fallback": { "name": "openai", "model": "gpt-4o", "use_for": ["overflow when Anthropic rate-limited"] }
       },
       "budget": { "monthly_cap_usd": 55, "alert_at_pct": 80 }

@@ -19,7 +19,7 @@ Everything below is built, tested, and running:
 | Dashboard (views/dashboard.js) | ~1,801 | Full retro BBS. 7 panels. SSE. Sparklines. Topology. Dials. Sound. |
 | CLI (borgclaw) | ~200 | start/stop/status/dashboard/nodes/logs/bootstrap |
 | Bootstrap (scripts/bootstrap.sh) | ~806 | 12-step hardware-aware setup |
-| ENGINEERING.md | ~180 | Shared principles from Forge |
+| ENGINEERING.md | ~180 | Shared engineering principles |
 | PRODUCT-SPEC-V1.md | ~500 | Full 5-phase spec |
 | Config (models.json, agents, workflows, scheduled, mcps) | ~existing | All present |
 | **Total** | **~5,800** | |
@@ -77,7 +77,7 @@ Ordered by "what unblocks the most value."
 
 **Why third:** The code works. It needs to be public. Every day it sits unpushed is a day the thought leadership value is zero.
 
-- [ ] Follow `docs/sanitization-checklist.md` (already written by Cowork session)
+- [ ] Follow `docs/sanitization-checklist.md` (already written)
 - [ ] Scrub research files (the only ones not yet touched)
 - [ ] Final grep scan: `grep -ri "your-name\|personal-identifier\|private-contact" --include="*.md" --include="*.js" --include="*.yaml"`
 - [ ] Create `.env.example`
@@ -165,7 +165,7 @@ Current: task routing (whole task → one drone via LiteLLM).
 Planned: model sharding across multiple drones for models too large for any single machine. Research pending on exo integration vs llama.cpp RPC layer offloading. The garage-built equivalent of NVIDIA's NVLink spine.
 
 ### Snap-In Architecture
-BorgClaw augments your existing AI environment — it doesn't replace it. Your personal AI OS (AK-OS, PAI, Cowork, custom) calls BorgClaw's LiteLLM endpoint like any LLM API. BorgClaw's drones execute the compute. The recursive research loop that improves a paper overnight? That's YOUR system's workflow. BorgClaw just makes it fast, cheap, and parallel across every machine in your house.
+BorgClaw augments your existing AI environment — it doesn't replace it. Your personal AI OS (PAI, your own operator OS, custom) calls BorgClaw's LiteLLM endpoint like any LLM API. BorgClaw's drones execute the compute. The recursive research loop that improves a paper overnight? That's YOUR system's workflow. BorgClaw just makes it fast, cheap, and parallel across every machine in your house.
 
 ### Knowledge-Specialized Drones
 Different drone USBs ship with different knowledge packs (ZIM files + sqlite-vec indexes). "The Medic" has WikiMed. "The Engineer" has DevDocs + Stack Overflow subsets. Queen routes queries to drones that have the right knowledge domain.
