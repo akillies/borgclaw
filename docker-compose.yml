@@ -97,7 +97,7 @@ services:
   # Topics: borgclaw-approvals, borgclaw-alerts, borgclaw-signals
   # ============================================================
   ntfy:
-    image: binwiederhier/ntfy:latest
+    image: binwiederhier/ntfy:v2.38.3@sha256:874299b207a9815e7a0cf551b3a094241db7604fa2d274bbd86f569154b6ea51
     container_name: borgclaw-ntfy
     ports:
       - "2586:80"
@@ -124,7 +124,7 @@ services:
   # network_mode: host so Tailscale can own its own interface (tun0).
   # ============================================================
   tailscale:
-    image: tailscale/tailscale:latest
+    image: tailscale/tailscale:v1.104.7@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
     hostname: borgclaw-queen
     environment:
       - TS_AUTHKEY=${TAILSCALE_AUTH_KEY}
@@ -141,7 +141,7 @@ services:
   # UI at http://localhost:9099 (mapped away from Queen's own 9090)
   # ============================================================
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
     container_name: borgclaw-prometheus
     volumes:
       - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
@@ -155,7 +155,7 @@ services:
   # Add Prometheus datasource: http://prometheus:9090
   # ============================================================
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
     container_name: borgclaw-grafana
     ports:
       - "3000:3000"
