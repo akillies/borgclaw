@@ -4,7 +4,7 @@
   "description": "MCP server bridge — gives Claude Desktop (or any MCP client) full control of the BorgClaw hive",
   "type": "module",
   "license": "MIT",
-  "author": "Alexander Kline <alexanderkline13@gmail.com> (https://alexanderkline.com)",
+  "author": "BorgClaw contributors",
   "bin": {
     "borgclaw-mcp": "./index.js"
   },
