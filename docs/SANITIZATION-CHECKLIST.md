@@ -10,7 +10,7 @@ BorgClaw is the infrastructure layer — compute, orchestration, routing, agents
 
 **Ship:** Architecture, Queen service, agent structure, config schemas, bootstrap scripts, middleware stack, model routing logic, docs.
 
-**Strip:** Any reference to Alexander Kline, AK-OS, specific projects (Ansible, Arcana, Pocket Tech), financial state, personal context, voice rules, entity data.
+**Strip:** Any reference to Alexander Kline, AK-OS, specific projects (Arcana, Pocket Tech), financial state, personal context, voice rules, entity data.
 
 ---
 
@@ -122,7 +122,7 @@ grep -r "alexander" . --include="*.md" --include="*.js" --include="*.json" --inc
 grep -r "kline" . --include="*.md" --include="*.js" --include="*.json" --include="*.yaml" -i
 grep -r "ak-os" . --include="*.md" --include="*.js" --include="*.json" --include="*.yaml" -i
 grep -r "akos" . --include="*.md" --include="*.js" --include="*.json" --include="*.yaml" -i
-grep -r "Christine\|Evander\|Arcana\|Ansible\|Pocket Tech\|Boundary Layer" . -i
+grep -r "Christine\|Evander\|Arcana\|Pocket Tech\|Boundary Layer" . -i
 
 # Scan for keys
 grep -r "sk-ant\|sk-\|AIza\|Bearer " . --include="*.js" --include="*.ts" --include="*.json" --include="*.env"

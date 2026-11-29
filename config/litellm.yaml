@@ -47,7 +47,6 @@ model_list:
       tier: 4
       use_for:
         - voice-matched-writing
-        - ansible-synthesis
         - brand-critical-content
       note: Not Opus. Sonnet handles voice-critical content.
   - model_name: frontier
