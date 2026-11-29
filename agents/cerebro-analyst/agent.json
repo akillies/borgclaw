@@ -39,7 +39,7 @@
     "{{KNOWLEDGE_BASE_PATH}}/STATE.md",
     "{{KNOWLEDGE_BASE_PATH}}/master-context.md"
   ],
-  "_tools_note": "Declarative capability descriptions — not implemented MCP endpoints yet. Phase D implementation target. Each maps to a Cowork built-in tool or future Queen API call.",
+  "_tools_note": "Declarative capability descriptions — not implemented MCP endpoints yet. Phase D implementation target. Each maps to a host agent built-in tool or future Queen API call.",
   "tools": [
     "web_search",
     "web_fetch",

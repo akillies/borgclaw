@@ -49,7 +49,7 @@ Phase 6                                      ███████████�
 ---
 
 ## Phase 1: "It's Useful" — COMPLETE
-**Goal:** Alexander dogfoods BorgClaw daily for AK-OS. Agents have real tools.
+**Goal:** The maintainer dogfoods BorgClaw daily with a real operator OS. Agents have real tools.
 **Exit criteria:** Morning briefing runs end-to-end daily against real data. Agents can search web, read files, and take actions.
 
 | # | Task | Depends On | Effort | Status |
@@ -61,7 +61,7 @@ Phase 6                                      ███████████�
 | 1.5 | Model auto-pull on drone startup (EnsureModels) | Phase 0 | 3 hrs | TODO |
 | 1.6 | NATS event bus wiring (lib/nats.js, ~150 LOC) | Phase 0 | 8 hrs | DONE |
 | 1.7 | ntfy approval notifications with action buttons | 1.6 | 4 hrs | TODO |
-| 1.8 | AK-OS integration — KNOWLEDGE_BASE_PATH → real files | Phase 0 | 4 hrs | TODO |
+| 1.8 | Operator OS integration — KNOWLEDGE_BASE_PATH → real files | Phase 0 | 4 hrs | TODO |
 | 1.9 | Configure scheduled tasks (morning briefing 8:30 AM, job scanner Mon) | 1.8 | 4 hrs | DONE |
 | 1.10 | Cron scheduler in Queen (run workflows on schedule) | 1.2 | 6 hrs | DONE |
 | 1.11 | Runtime output governance filter (rule-based check before delivery) | 1.2 | 4 hrs | TODO |
@@ -211,7 +211,7 @@ Everything else amplifies these five.
 | 5.2 | Write "Use BorgClaw with OpenClaw" integration guide | Phase 1 | 4 hrs | DONE |
 | 5.3 | Test NanoClaw pointing at BorgClaw's LiteLLM :4000 — prove snap-in works | 5.2 | 2 hrs | TODO |
 | 5.4 | Reference OpenClaw Issue #47871 in integration guide | 5.2 | 30 min | TODO |
-| 5.5 | Write Boundary Layer blog post — "I turned my garage into a data center for $0" | Phase 2 | 4 hrs | TODO |
+| 5.5 | Write launch blog post — "I turned my garage into a data center for $0" | Phase 2 | 4 hrs | TODO |
 | 5.6 | Submit to Show HN — "Turn every computer you own into one AI" | 5.1, 5.5 | 1 hr | TODO |
 | 5.7 | Post to r/LocalLLaMA, r/selfhosted, r/homelab | 5.6 | 2 hrs | TODO |
 | 5.8 | DM Brian Roemmele — "your ZHC vision, open source, runs on your hardware" | 5.6 | 30 min | TODO |

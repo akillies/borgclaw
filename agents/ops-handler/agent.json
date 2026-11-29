@@ -26,7 +26,7 @@
     "scheduled": ["nightly-backup", "drive-sync"],
     "event": ["code_request", "data_processing_request", "file_operation"]
   },
-  "_tools_note": "Declarative capability descriptions — not implemented MCP endpoints yet. Phase D implementation target. Bash/file tools map to Cowork built-ins. git_operations maps to bash. generate_embeddings/vector_search map to QMD + LanceDB.",
+  "_tools_note": "Declarative capability descriptions — not implemented MCP endpoints yet. Phase D implementation target. Bash/file tools map to the host agent's built-ins. git_operations maps to bash. generate_embeddings/vector_search map to QMD + LanceDB.",
   "tools": [
     "read_file",
     "write_file",
