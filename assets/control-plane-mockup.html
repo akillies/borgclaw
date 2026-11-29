@@ -148,7 +148,7 @@
 
       <div class="terminal">$ ./assimilate.sh
 
-[DETECT] Hostname: kronos
+[DETECT] Hostname: queen-node
 [DETECT] OS: macOS 15.3 (Sequoia)
 [DETECT] CPU: Apple M4 Pro (14-core)
 [DETECT] RAM: 24 GB
@@ -172,7 +172,7 @@
       <div style="margin-top:16px;">
         <p style="font-size:12px;color:#888;margin-bottom:8px;">Or add another node to the cluster:</p>
         <div class="form-row-inline">
-          <div><label>Node Name</label><input placeholder="e.g., odin (Ryzen desktop)" /></div>
+          <div><label>Node Name</label><input placeholder="e.g., worker-node (Ryzen desktop)" /></div>
           <div><label>SSH Address</label><input placeholder="e.g., 192.168.1.50 or tailscale IP" /></div>
           <div style="flex:0.5;display:flex;align-items:flex-end;"><button class="btn" style="width:100%;">+ Add Node</button></div>
         </div>
@@ -182,8 +182,8 @@
       <table>
         <thead><tr><th>Node</th><th>Hardware</th><th>Role</th><th>LLM Runtime</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td><span class="status-dot green"></span>kronos</td><td>Mac Mini M4 Pro · 24GB</td><td>Queen + Inference</td><td>LM Studio (MLX)</td><td><span class="tag running">Online</span></td></tr>
-          <tr><td><span class="status-dot yellow"></span>odin</td><td>Ryzen 7 · RTX 3060 12GB · 32GB</td><td>Worker + Inference</td><td>Ollama (CUDA)</td><td><span class="tag pending">Pending</span></td></tr>
+          <tr><td><span class="status-dot green"></span>queen-node</td><td>Mac Mini M4 Pro · 24GB</td><td>Queen + Inference</td><td>LM Studio (MLX)</td><td><span class="tag running">Online</span></td></tr>
+          <tr><td><span class="status-dot yellow"></span>worker-node</td><td>Ryzen 7 · RTX 3060 12GB · 32GB</td><td>Worker + Inference</td><td>Ollama (CUDA)</td><td><span class="tag pending">Pending</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -205,7 +205,7 @@
 
     <div class="grid-2" style="margin-top:16px;">
       <div class="card">
-        <div class="card-header"><h3>kronos (Queen)</h3><span class="tag running">ONLINE</span></div>
+        <div class="card-header"><h3>queen-node (Queen)</h3><span class="tag running">ONLINE</span></div>
         <div style="font-size:12px;color:#888;margin-bottom:12px;">Mac Mini M4 Pro · 24GB · macOS 15.3</div>
         <div style="display:flex;gap:24px;font-size:13px;">
           <div><span style="color:#888;">CPU:</span> 12%</div>
@@ -215,7 +215,7 @@
         <div class="progress-bar"><div class="progress-fill" style="width:59%;background:linear-gradient(90deg,#00ff88,#60a5fa);"></div></div>
       </div>
       <div class="card">
-        <div class="card-header"><h3>odin (Worker)</h3><span class="tag pending">JOINING</span></div>
+        <div class="card-header"><h3>worker-node (Worker)</h3><span class="tag pending">JOINING</span></div>
         <div style="font-size:12px;color:#888;margin-bottom:12px;">Ryzen 7 · RTX 3060 12GB · 32GB · Ubuntu 22.04</div>
         <div style="display:flex;gap:24px;font-size:13px;">
           <div><span style="color:#888;">CPU:</span> —</div>
@@ -231,18 +231,18 @@
       <table>
         <thead><tr><th>Service</th><th>Layer</th><th>Node</th><th>Port</th><th>RAM</th><th>Uptime</th><th>Status</th><th></th></tr></thead>
         <tbody>
-          <tr><td><span class="status-dot green"></span>Queen</td><td>Infra</td><td>kronos</td><td class="mono">3100</td><td>95 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
-          <tr><td><span class="status-dot green"></span>LM Studio</td><td>Infra</td><td>kronos</td><td class="mono">1234</td><td>8.2 GB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
-          <tr><td><span class="status-dot green"></span>NadirClaw</td><td>Infra</td><td>kronos</td><td class="mono">8856</td><td>180 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
-          <tr><td><span class="status-dot green"></span>Fizzy</td><td>Middleware</td><td>kronos</td><td class="mono">3456</td><td>110 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
-          <tr><td><span class="status-dot green"></span>NATS JetStream</td><td>Middleware</td><td>kronos</td><td class="mono">4222</td><td>28 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
-          <tr><td><span class="status-dot green"></span>MCP Gateway</td><td>Middleware</td><td>kronos</td><td class="mono">3000</td><td>195 MB</td><td>3d 12h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
-          <tr><td><span class="status-dot green"></span>LanceDB</td><td>Middleware</td><td>kronos</td><td class="mono">—</td><td>in-proc</td><td>—</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
-          <tr><td><span class="status-dot green"></span>ntfy</td><td>Middleware</td><td>kronos</td><td class="mono">2586</td><td>18 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
-          <tr><td><span class="status-dot green"></span>Paperclip</td><td>Governance</td><td>kronos</td><td class="mono">3200</td><td>85 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
-          <tr><td><span class="status-dot green"></span>Apprise</td><td>Middleware</td><td>kronos</td><td class="mono">—</td><td>12 MB</td><td>—</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
-          <tr><td><span class="status-dot yellow"></span>Signal Radar</td><td>Intelligence</td><td>kronos</td><td class="mono">—</td><td>—</td><td>—</td><td><span class="tag pending">Next: Mon 9AM</span></td><td><button class="btn" style="font-size:11px;">Run Now</button></td></tr>
-          <tr><td><span class="status-dot red"></span>Ollama</td><td>Infra</td><td>odin</td><td class="mono">11434</td><td>—</td><td>—</td><td><span class="tag stopped">Offline</span></td><td><button class="btn" style="font-size:11px;">Start</button></td></tr>
+          <tr><td><span class="status-dot green"></span>Queen</td><td>Infra</td><td>queen-node</td><td class="mono">3100</td><td>95 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
+          <tr><td><span class="status-dot green"></span>LM Studio</td><td>Infra</td><td>queen-node</td><td class="mono">1234</td><td>8.2 GB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
+          <tr><td><span class="status-dot green"></span>NadirClaw</td><td>Infra</td><td>queen-node</td><td class="mono">8856</td><td>180 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
+          <tr><td><span class="status-dot green"></span>Fizzy</td><td>Middleware</td><td>queen-node</td><td class="mono">3456</td><td>110 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
+          <tr><td><span class="status-dot green"></span>NATS JetStream</td><td>Middleware</td><td>queen-node</td><td class="mono">4222</td><td>28 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
+          <tr><td><span class="status-dot green"></span>MCP Gateway</td><td>Middleware</td><td>queen-node</td><td class="mono">3000</td><td>195 MB</td><td>3d 12h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
+          <tr><td><span class="status-dot green"></span>LanceDB</td><td>Middleware</td><td>queen-node</td><td class="mono">—</td><td>in-proc</td><td>—</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
+          <tr><td><span class="status-dot green"></span>ntfy</td><td>Middleware</td><td>queen-node</td><td class="mono">2586</td><td>18 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
+          <tr><td><span class="status-dot green"></span>Paperclip</td><td>Governance</td><td>queen-node</td><td class="mono">3200</td><td>85 MB</td><td>3d 14h</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
+          <tr><td><span class="status-dot green"></span>Apprise</td><td>Middleware</td><td>queen-node</td><td class="mono">—</td><td>12 MB</td><td>—</td><td><span class="tag running">Running</span></td><td><button class="btn" style="font-size:11px;">Logs</button></td></tr>
+          <tr><td><span class="status-dot yellow"></span>Signal Radar</td><td>Intelligence</td><td>queen-node</td><td class="mono">—</td><td>—</td><td>—</td><td><span class="tag pending">Next: Mon 9AM</span></td><td><button class="btn" style="font-size:11px;">Run Now</button></td></tr>
+          <tr><td><span class="status-dot red"></span>Ollama</td><td>Infra</td><td>worker-node</td><td class="mono">11434</td><td>—</td><td>—</td><td><span class="tag stopped">Offline</span></td><td><button class="btn" style="font-size:11px;">Start</button></td></tr>
         </tbody>
       </table>
     </div>

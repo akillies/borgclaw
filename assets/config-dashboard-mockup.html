@@ -667,13 +667,13 @@
 
       <table>
         <tr><th>MCP / Tool</th><th>Capabilities</th><th>Node</th><th>Status</th></tr>
-        <tr><td>Gmail (Anthropic)</td><td>read, draft, search, labels</td><td>Cowork</td><td><span class="status online">Connected</span></td></tr>
-        <tr><td>Google Calendar</td><td>list, create, update, delete, find time</td><td>Cowork</td><td><span class="status online">Connected</span></td></tr>
-        <tr><td>Google Drive</td><td>search, fetch (READ ONLY)</td><td>Cowork</td><td><span class="status online">Connected</span></td></tr>
+        <tr><td>Gmail (Anthropic)</td><td>read, draft, search, labels</td><td>Desktop agent</td><td><span class="status online">Connected</span></td></tr>
+        <tr><td>Google Calendar</td><td>list, create, update, delete, find time</td><td>Desktop agent</td><td><span class="status online">Connected</span></td></tr>
+        <tr><td>Google Drive</td><td>search, fetch (READ ONLY)</td><td>Desktop agent</td><td><span class="status online">Connected</span></td></tr>
         <tr><td>QMD MCP</td><td>search, query, context lookup</td><td>Queen</td><td><span class="status evaluating">Pending Install</span></td></tr>
         <tr><td>Fizzy MCP</td><td>47 tools &mdash; cards, columns, labels, webhooks</td><td>Queen/Tower</td><td><span class="status pending">Pending Connect</span></td></tr>
-        <tr><td>Canva</td><td>generate, export, search designs</td><td>Cowork</td><td><span class="status online">Connected</span></td></tr>
-        <tr><td>Figma</td><td>screenshots, metadata, design context</td><td>Cowork</td><td><span class="status online">Connected</span></td></tr>
+        <tr><td>Canva</td><td>generate, export, search designs</td><td>Desktop agent</td><td><span class="status online">Connected</span></td></tr>
+        <tr><td>Figma</td><td>screenshots, metadata, design context</td><td>Desktop agent</td><td><span class="status online">Connected</span></td></tr>
         <tr><td>gws (Google Workspace CLI)</td><td>Gmail SEND, Drive WRITE, Docs, Sheets</td><td>Tower</td><td><span class="status pending">Pending Install</span></td></tr>
         <tr><td style="color: #666;">GitHub</td><td style="color: #666;">repos, issues, PRs, actions</td><td style="color: #666;">&mdash;</td><td><span class="status offline">Not Connected</span></td></tr>
         <tr><td style="color: #666;">LinkedIn</td><td style="color: #666;">post, engage, network</td><td style="color: #666;">&mdash;</td><td><span class="status offline">Not Connected</span></td></tr>
@@ -742,7 +742,7 @@
 
       <div class="section-title">Task Config</div>
       <div class="terminal">
-        <span class="comment"># Scheduled tasks are Cowork skills + cron triggers</span><br>
+        <span class="comment"># Scheduled tasks are agent skills + cron triggers</span><br>
         <span class="comment"># Config: borgclaw/config/scheduled/{task-name}.yaml</span><br><br>
         <span class="highlight">name:</span> <span class="cmd">morning-briefing</span><br>
         <span class="highlight">cron:</span> <span class="cmd">"30 8 * * 1-5"</span> <span class="comment"># weekdays 8:30 AM</span><br>
