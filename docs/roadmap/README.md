@@ -11,5 +11,6 @@ This iteration does not replace [`specs/PRODUCT-SPEC-V1.md`](../../specs/PRODUCT
 | [v1-spec.md](v1-spec.md) | v1 cut, scaffolding honesty, ways in, rules, security gaps, rollout |
 | [lan-routing-survey-2026-11.md](lan-routing-survey-2026-11.md) | Survey of LLM routers, LAN compute and transports (November 2026) |
 | [scout-loop.md](scout-loop.md) | Find-and-acquire design: how a weekly scout should admit open-source components |
+| [power-first-bake-off.md](power-first-bake-off.md) | Power-first reorder: week-1 harness bake-off, then the Gate (30 November 2026) |
 
 Claims are tagged **VERIFIED** (path, commit or URL), **INFERRED** or **UNKNOWN**. "Works" is not claimed for anything that was not run end to end.
