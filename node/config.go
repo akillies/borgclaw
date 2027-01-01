@@ -62,8 +62,8 @@ func droneID() string {
 
 func DefaultConfig() Config {
 	return Config{
-		NodeID: droneID(), QueenURL: "http://localhost:9090",
-		ListenAddr: ":9091", OllamaURL: "http://localhost:11434",
+		NodeID: droneID(), QueenURL: "http://127.0.0.1:9090",
+		ListenAddr: ResolveListenAddr("9091"), OllamaURL: "http://127.0.0.1:11434",
 		Contribution: 50, HeartbeatSec: 30, MaxConcurrent: 2,
 		PreferredModels: []string{"phi4-mini", "qwen3:8b"},
 		KnowledgeDir:    filepath.Join(os.Getenv("HOME"), ".config", "borgclaw", "knowledge"),
@@ -98,7 +98,13 @@ func LoadConfig(path string) (Config, error) {
 
 	if cfg.AdvertiseAddr == "" {
 		port := strings.TrimPrefix(cfg.ListenAddr, ":")
-		cfg.AdvertiseAddr = detectLANIP() + ":" + port
+		port = strings.TrimPrefix(port, "127.0.0.1:")
+		port = strings.TrimPrefix(port, "0.0.0.0:")
+		if LanExpose() || !strings.Contains(cfg.ListenAddr, "127.0.0.1") {
+			cfg.AdvertiseAddr = detectLANIP() + ":" + port
+		} else {
+			cfg.AdvertiseAddr = "127.0.0.1:" + port
+		}
 	}
 
 	hw, err := DetectHardware()

@@ -31,7 +31,7 @@ const banner = `
 
 func main() {
 	queenURL := flag.String("queen", "", "Queen service URL")
-	listen := flag.String("listen", ":9091", "Listen address")
+	listen := flag.String("listen", "", "Listen address (default 127.0.0.1:9091, or set BORGCLAW_LISTEN)")
 	ollamaURL := flag.String("ollama", "http://localhost:11434", "Ollama API URL")
 	contribution := flag.Int("contribution", 50, "Contribution dial 0-100")
 	nodeID := flag.String("id", "", "Node ID (defaults to hostname hash)")
@@ -57,8 +57,10 @@ func main() {
 	if *queenURL != "" {
 		cfg.QueenURL = *queenURL
 	}
-	if *listen != ":9091" || cfg.ListenAddr == "" {
+	if *listen != "" {
 		cfg.ListenAddr = *listen
+	} else if cfg.ListenAddr == "" {
+		cfg.ListenAddr = ResolveListenAddr("9091")
 	}
 	if *ollamaURL != "http://localhost:11434" {
 		cfg.OllamaURL = *ollamaURL
@@ -82,6 +84,11 @@ func main() {
 		if envSecret := os.Getenv("HIVE_SECRET"); envSecret != "" {
 			cfg.HiveSecret = envSecret
 		}
+	}
+	if cfg.HiveSecret == "" {
+		fmt.Fprintln(os.Stderr, "error: hive secret required (HIVE_SECRET, --secret, or hive_secret in config)")
+		fmt.Fprintln(os.Stderr, "  Queen stores it in data/hive-identity.json after first start: ./borgclaw secret")
+		os.Exit(1)
 	}
 
 	if *printInfo {
@@ -128,6 +135,9 @@ func main() {
 	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
 
 	if *mode == "rpc-worker" {
+		if !RpcWorkerEnabled() {
+			log.Fatal("rpc-worker mode requires BORGCLAW_ENABLE_RPC_WORKER=1 (llama.cpp RPC is opt-in)")
+		}
 		rpcW, err := NewRPCWorker(*rpcServerBin, *rpcPort)
 		if err != nil {
 			log.Fatalf("[rpc-worker] %v", err)

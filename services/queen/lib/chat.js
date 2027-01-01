@@ -129,7 +129,7 @@ function parseActions(output) {
   return actions;
 }
 
-function executeActions(actions, { nodes, workflows, approvals, executeWorkflowAsync, persistNodes }) {
+function executeActions(actions, { nodes, workflows, approvals, executeWorkflowAsync, persistNodes, hiveSecret }) {
   for (const { cmd, params } of actions) {
     try {
       switch (cmd) {
@@ -187,7 +187,7 @@ function executeActions(actions, { nodes, workflows, approvals, executeWorkflowA
             // Fire and forget — dispatch to drone's task endpoint
             fetch(`http://${addr}/task`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${drone.hive_secret || ''}` },
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hiveSecret || ''}` },
               body: JSON.stringify({ id: taskId, type: 'chat', model, persona, payload: { messages: [{ role: 'user', content: taskList[i] }] } }),
               signal: AbortSignal.timeout(10000),
             }).catch(() => {});
@@ -226,6 +226,7 @@ export function registerRoutes(app, {
   parseCookies,
   queenNodeId,
   setAnnounceInterval,
+  hiveSecret,
 }) {
   _setAnnounceInterval = setAnnounceInterval;
   const rateLimiter = chatRateLimitMiddleware(parseCookies);
@@ -262,7 +263,7 @@ export function registerRoutes(app, {
 
       // Parse and execute actions from Queen's response
       const actions = parseActions(llmResult.output);
-      executeActions(actions, { nodes, workflows, approvals, executeWorkflowAsync, persistNodes });
+      executeActions(actions, { nodes, workflows, approvals, executeWorkflowAsync, persistNodes, hiveSecret });
 
       // Strip action tags from the response shown to user
       const cleanResponse = llmResult.output.replace(/\[ACTION:.*?\]/g, '').trim();
@@ -308,7 +309,7 @@ export function registerRoutes(app, {
 
       // Parse and execute actions (same as chat)
       const actions = parseActions(llmResult.output);
-      executeActions(actions, { nodes, workflows, approvals, executeWorkflowAsync, persistNodes });
+      executeActions(actions, { nodes, workflows, approvals, executeWorkflowAsync, persistNodes, hiveSecret });
 
       // Strip markdown + action tags for clean TTS
       let spoken = llmResult.output

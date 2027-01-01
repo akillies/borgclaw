@@ -1,123 +1,91 @@
 # BorgClaw Quickstart
 
-**Time to first node: ~15 minutes.**
-
----
+**Time to first hive on one machine: about 15 minutes.**
 
 ## Prerequisites
 
 - macOS or Linux (Windows: use `scripts/bootstrap.ps1`)
-- Node.js 20+
-- Docker (for middleware stack)
+- Node.js 22+
+- Go 1.22+ (builds the local drone binary)
+- Docker (optional middleware stack)
 - 8GB+ RAM, 10GB+ free disk
 
----
-
-## Step 1: Start the Queen (your primary machine)
-
-The Queen is the central orchestrator. Run it on your always-on machine — a Mac Mini, a desktop, a home server. Whatever doesn't sleep.
+## First run (from the repo folder)
 
 ```bash
-cd services/queen
-npm install
-node server.js
+git clone https://github.com/akillies/borgclaw.git
+cd borgclaw
+./borgclaw start
 ```
 
-Queen starts at `http://localhost:9090`. Visit it — you'll see an empty node registry.
+This starts:
 
----
+1. **Queen** on `http://127.0.0.1:9090` (loopback only by default)
+2. **Local drone** on `http://127.0.0.1:9091` using the hive secret in `data/hive-identity.json`
+3. **Docker middleware** when Docker is available (NATS, LiteLLM, ntfy)
 
-## Step 2: Assimilate your first node
+Open the dashboard: `http://127.0.0.1:9090/dashboard`
 
-Run the Assimilator on any machine you want to add to your cluster:
+View the hive secret once (file mode `0600`):
 
 ```bash
-# On the Queen machine itself (makes it a node too)
-bash scripts/bootstrap.sh --role queen --queen-ip localhost
-
-# On another machine on your network
-bash scripts/bootstrap.sh --role worker --queen-ip 192.168.1.X
+./borgclaw secret
 ```
 
-The Assimilator:
-1. Detects your hardware (CPU, GPU, RAM)
-2. Maps it to a hardware profile
-3. Installs LM Studio (Mac) or Ollama (everything else)
-4. Pulls the right models for your hardware
-5. Registers with the Queen
-6. Starts sending heartbeats
+## Verify
 
-After a minute, refresh `http://localhost:9090` — your node appears.
+```bash
+./borgclaw status
+./borgclaw nodes
+```
 
----
+With auth (secret from `./borgclaw secret`):
 
-## Step 3: Start the middleware stack
+```bash
+SECRET=$(./borgclaw secret 2>/dev/null | tail -n +4 | head -1 | tr -d ' ')
+curl -s -H "Authorization: Bearer $SECRET" http://127.0.0.1:9090/api/status | python3 -m json.tool
+```
+
+## Optional: middleware only
 
 ```bash
 docker compose up -d
 ```
 
-This starts:
-- **NATS JetStream** — event bus, port 4222
-- **ntfy** — push notifications + approval buttons, port 2586
-- **Fizzy** — task queue (if configured)
+Services bind to loopback: LiteLLM `127.0.0.1:4000`, NATS `127.0.0.1:4222`, ntfy `127.0.0.1:2586`.
 
----
+## Optional: full Assimilator bootstrap
 
-## Step 4: Verify
+Hardware detection, Ollama, models, and extra nodes:
 
 ```bash
-# Check Queen status
-curl http://localhost:9090
-
-# List registered nodes
-curl http://localhost:9090/api/status
-
-# Check NATS is running
-curl http://localhost:8222/healthz
+bash scripts/bootstrap.sh --role queen --queen-ip 127.0.0.1
 ```
 
----
+Uses this repo as `BORGCLAW_HOME` unless you set `BORGCLAW_HOME` yourself.
 
-## Step 5: Add agents
+## LAN exposure (opt-in)
 
-Agents are folders in `agents/`. Each has:
-- `agent.json` — metadata, compute assignment, budget
-- `instructions.md` — the system prompt
+By default Queen, drones, Docker services, and Ollama should stay on loopback. To listen on all interfaces (for LAN drones or remote clients):
 
-Five agents are pre-defined: `jarvis-router`, `cerebro-analyst`, `ops-handler`, `comms-drafter`, `sentinel`.
-
-To activate an agent, load its `instructions.md` as the system prompt for whichever AI runtime you're using (Claude, local Ollama, etc.).
-
----
-
-## Next steps
-
-- **Add a node via USB:** Generate a hive identity (`POST /api/hive/generate-usb`), copy to USB, run `bootstrap.sh` on the new machine — it auto-discovers the Queen.
-- **Configure NadirClaw:** Smart LLM routing across all your nodes. See `config/models.json` for model assignments.
-- **Configure models:** Edit `config/models.json` to change which models run on which hardware profiles.
-
----
-
-## Architecture in 30 seconds
-
-```
-Your phone
-  ↓ (ntfy push — tap Approve/Reject)
-Queen (Mac Mini)
-  ├── Node registry (which machines are alive)
-  ├── Approval queue (drafts waiting for your sign-off)
-  └── Dashboard (http://localhost:9090)
-      ↓
-NATS JetStream (event bus)
-      ↓
-Agents (jarvis, cerebro, ops, comms, sentinel)
-  ├── Local models via Ollama/LM Studio (free)
-  └── Cloud APIs via LiteLLM (last resort, budget-capped)
+```bash
+export BORGCLAW_BIND_LAN=1
+./borgclaw start
 ```
 
-Law Two: **Everything is a draft until you approve it.** No email gets sent, no post goes live, no file gets modified without your explicit tap.
+Remote deploy with LAN-visible drones:
 
----
+```bash
+./borgclaw deploy 10.0.0.21 --lan
+```
 
-*Full architecture: `docs/ARCHITECTURE.md` | Technology decisions: `research/TECHNOLOGY-AUDIT.md`*
+## Security defaults
+
+- Every drone HTTP route requires the hive secret, except `GET /health` from loopback (liveness probe).
+- Drones refuse to start without a configured secret.
+- MCP tools cannot approve or reject governance items (owner uses dashboard or CLI).
+- llama.cpp RPC worker mode requires `BORGCLAW_ENABLE_RPC_WORKER=1`.
+
+## Law Two
+
+Everything external is a draft until you approve it. Use the dashboard or `./borgclaw` CLI for approvals, not the MCP agent bridge.

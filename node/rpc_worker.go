@@ -32,7 +32,7 @@ func NewRPCWorker(binaryHint string, port int) (*RPCWorker, error) {
 }
 
 func (w *RPCWorker) Start(ctx context.Context) error {
-	w.cmd = exec.CommandContext(ctx, w.binaryPath, "--host", "0.0.0.0", "--port", strconv.Itoa(w.port))
+	w.cmd = exec.CommandContext(ctx, w.binaryPath, "--host", RPCBindHost(), "--port", strconv.Itoa(w.port))
 	w.cmd.Stdout = os.Stdout
 	w.cmd.Stderr = os.Stderr
 

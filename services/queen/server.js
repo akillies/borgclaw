@@ -15,7 +15,7 @@
 import express from 'express';
 import os from 'os';
 import fs from 'fs/promises';
-import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 'fs';
+import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, chmodSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
@@ -35,12 +35,17 @@ import * as mcp from './lib/mcp.js';
 import * as chat from './lib/chat.js';
 import * as leaderboard from './lib/leaderboard.js';
 import * as nas from './lib/nas.js';
+import { selectDroneForDispatch } from './lib/dispatch.js';
+import { haltRemoteNodes } from './lib/halt.js';
+import { queenBindHost } from './lib/bind.js';
+import { pickOllamaModel, listOllamaModels } from './lib/llm.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // --- Config ---
 const PORT = parseInt(process.env.QUEEN_PORT || '9090', 10);
+const QUEEN_BIND = queenBindHost();
 const BORGCLAW_HOME = process.env.BORGCLAW_HOME || path.join(process.env.HOME || '', 'borgclaw');
 const CONFIG_DIR = path.join(BORGCLAW_HOME, 'config');
 const DATA_DIR = path.join(BORGCLAW_HOME, 'data');
@@ -240,26 +245,30 @@ try {
 const HIVE_IDENTITY_FILE = path.join(DATA_DIR, 'hive-identity.json');
 let HIVE_SECRET = '';
 
+function writeHiveIdentity(identity) {
+  writeFileSync(HIVE_IDENTITY_FILE, JSON.stringify(identity, null, 2), { mode: 0o600 });
+  try {
+    chmodSync(HIVE_IDENTITY_FILE, 0o600);
+  } catch { /* best effort */ }
+}
+
 function initHiveSecret() {
   try {
     const raw = readFileSync(HIVE_IDENTITY_FILE, 'utf-8');
     const identity = JSON.parse(raw);
     HIVE_SECRET = identity.secret;
+    writeHiveIdentity(identity);
     console.log(`[QUEEN] Hive secret loaded (${HIVE_SECRET.slice(0, 8)}...)`);
   } catch {
-    // First boot — generate new secret
     HIVE_SECRET = crypto.randomBytes(32).toString('hex');
     const identity = {
       secret: HIVE_SECRET,
       created_at: new Date().toISOString(),
       queen_id: `queen-${crypto.randomBytes(2).toString('hex')}`,
     };
-    writeFileSync(HIVE_IDENTITY_FILE, JSON.stringify(identity, null, 2));
-    console.log(`[QUEEN] ═══════════════════════════════════════════`);
-    console.log(`[QUEEN]   NEW HIVE SECRET GENERATED`);
-    console.log(`[QUEEN]   ${HIVE_SECRET}`);
-    console.log(`[QUEEN]   Save this. Drones need it to join.`);
-    console.log(`[QUEEN] ═══════════════════════════════════════════`);
+    writeHiveIdentity(identity);
+    console.log('[QUEEN] New hive secret written to data/hive-identity.json (mode 0600)');
+    console.log('[QUEEN] Run ./borgclaw secret to view it once. Drones need this credential.');
     activity.log({ type: 'hive_created', queen_id: identity.queen_id });
   }
 }
@@ -612,44 +621,30 @@ app.post('/api/hive/halt', async (_req, res) => {
   activity.log({ type: 'hive_halt', reason: 'operator triggered' });
   natsPublish('hive.hive.halted', { reason: 'operator triggered', ts: new Date().toISOString() });
 
-  // Cancel all running workflows
+  const workflowsCancelled = runningWorkflows.size;
   for (const [id, run] of runningWorkflows) {
     run.status = 'halted';
     activity.log({ type: 'workflow_halted', workflow_id: id });
   }
   runningWorkflows.clear();
 
-  // Reject all pending approvals
+  const pendingBefore = approvals.pending().length;
   for (const appr of approvals.pending()) {
     approvals.reject(appr.id, 'Hive halt — all pending approvals rejected');
   }
 
-  // Send HALT to every online node (set contribution to 0, drop tasks)
-  const results = [];
-  for (const [nodeId, node] of nodes) {
-    node.status = 'halted';
-    const addr = node.addr || node.config?.addr;
-    if (!addr) { results.push({ node_id: nodeId, status: 'no_addr' }); continue; }
+  const { results, haltedCount, allHalted } = await haltRemoteNodes(nodes, HIVE_SECRET, fetch);
 
-    const nodeUrl = `http://${addr.replace(/^:/, 'localhost')}`;
-    try {
-      await fetch(`${nodeUrl}/contribution`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ level: 0 }),
-        signal: AbortSignal.timeout(3000),
-      });
-      results.push({ node_id: nodeId, status: 'halted' });
-    } catch (err) {
-      results.push({ node_id: nodeId, status: 'unreachable', error: err.message });
-    }
-  }
-
-  // Sync LiteLLM to remove all local endpoints
   try { await syncLitellmConfig(); } catch { /* best effort */ }
 
-  console.log(`[QUEEN] Hive halted. ${results.filter(r => r.status === 'halted').length}/${results.length} nodes stopped.`);
-  res.json({ halted: true, nodes: results, workflows_cancelled: 0, approvals_rejected: approvals.pending().length });
+  console.log(`[QUEEN] Hive halt: ${haltedCount}/${results.length} drones acknowledged contribution=0`);
+  res.json({
+    halted: allHalted,
+    partial: !allHalted,
+    nodes: results,
+    workflows_cancelled: workflowsCancelled,
+    approvals_rejected: pendingBefore,
+  });
 });
 
 app.post('/api/hive/resume', (_req, res) => {
@@ -774,6 +769,9 @@ app.post('/api/nodes/:nodeId/heartbeat', (req, res) => {
       metrics: req.body.metrics || {},
       mode: newMode,
       rpc_port: req.body.rpc_port || null,
+      addr: req.body.addr,
+      models: req.body.models || [],
+      knowledge_domains: req.body.knowledge_domains || [],
     });
     activity.log({ type: 'node_auto_registered', node_id: nodeId, mode: newMode });
     if (newMode === 'rpc-worker') {
@@ -825,10 +823,12 @@ app.post('/api/nodes/:nodeId/heartbeat', (req, res) => {
     node.metrics.cpu_temp_c = m.cpu_temp_c ?? node.metrics.cpu_temp_c;
     node.metrics.gpu_temp_c = m.gpu_temp_c ?? node.metrics.gpu_temp_c;
   }
+  if (req.body.addr) {
+    node.addr = req.body.addr;
+  }
   if (req.body.models) {
     const prevModels = JSON.stringify(node.models || []);
     node.models = req.body.models;
-    node.addr = req.body.addr || node.addr;
     if (JSON.stringify(node.models) !== prevModels) scheduleLitellmSync();
   }
   if (Array.isArray(req.body.knowledge_domains)) {
@@ -1107,21 +1107,15 @@ app.post('/api/tasks/dispatch', async (req, res) => {
   if (!type)    return res.status(400).json({ error: 'type is required' });
   if (!model && type !== 'browser') return res.status(400).json({ error: 'model is required' });
 
-  const onlineThreshold = Date.now() - HEARTBEAT_TIMEOUT_MS;
+  const queenNodeId = process.env.BORGCLAW_NODE_ID || 'queen';
+  const picked = selectDroneForDispatch(nodes, {
+    queenNodeId,
+    onlineThresholdMs: HEARTBEAT_TIMEOUT_MS,
+    requiredDomain: required_domain,
+  });
 
-  let candidates = [...nodes.entries()]
-    .filter(([, node]) => {
-      if (!node.lastHeartbeat || node.lastHeartbeat.getTime() < onlineThreshold) return false;
-      if (node.status === 'draining') return false;
-      return true;
-    });
-
-  if (required_domain) {
-    candidates = candidates.filter(([, node]) =>
-      Array.isArray(node.knowledge_domains) && node.knowledge_domains.includes(required_domain)
-    );
-
-    if (candidates.length === 0) {
+  if (!picked) {
+    if (required_domain) {
       activity.log({ type: 'task_dispatch_no_domain', task_id, required_domain });
       return res.status(503).json({
         ok: false,
@@ -1130,22 +1124,10 @@ app.post('/api/tasks/dispatch', async (req, res) => {
         required_domain,
       });
     }
-  }
-
-  if (candidates.length === 0) {
     return res.status(503).json({ ok: false, error: 'No online drones available', eligible_nodes: 0 });
   }
 
-  candidates.sort(([, a], [, b]) => {
-    const aSlots = (a.capacity?.available_slots ?? 1);
-    const bSlots = (b.capacity?.available_slots ?? 1);
-    const aQueue = (a.capacity?.queue_depth ?? 0);
-    const bQueue = (b.capacity?.queue_depth ?? 0);
-    if (bSlots !== aSlots) return bSlots - aSlots;
-    return aQueue - bQueue;
-  });
-
-  const [targetId, targetNode] = candidates[0];
+  const { targetId, targetNode } = picked;
   const droneAddr = targetNode.addr;
 
   if (!droneAddr) {
@@ -1160,7 +1142,7 @@ app.post('/api/tasks/dispatch', async (req, res) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...(targetNode.hive_secret ? { Authorization: `Bearer ${targetNode.hive_secret}` } : {}),
+        Authorization: `Bearer ${HIVE_SECRET}`,
       },
       body: JSON.stringify(taskBody),
       signal: AbortSignal.timeout(15_000),
@@ -1552,10 +1534,19 @@ async function callLLMWithTimeout(step, inputs, systemPrompt, timeoutMs) {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    const preferred = process.env.QUEEN_MODEL || 'phi4-mini';
+    const installed = await listOllamaModels(process.env.OLLAMA_URL || 'http://127.0.0.1:11434');
+    const picked = pickOllamaModel(preferred, installed);
+
     const providers = [
-      { url: 'http://localhost:4000/v1/chat/completions', model: 'auto' },
-      { url: 'http://localhost:11434/v1/chat/completions', model: process.env.QUEEN_MODEL || 'phi4-mini' },
+      { url: 'http://127.0.0.1:4000/v1/chat/completions', model: 'auto' },
     ];
+    if (picked.available) {
+      providers.push({
+        url: 'http://127.0.0.1:11434/v1/chat/completions',
+        model: picked.model,
+      });
+    }
 
     const prompt = `You are the ${step.agent} agent.\n\nTask: ${step.action}\nDescription: ${step.description || ''}\n\nInputs:\n${JSON.stringify(inputs, null, 2)}`;
 
@@ -1586,8 +1577,11 @@ async function callLLMWithTimeout(step, inputs, systemPrompt, timeoutMs) {
       }
     }
 
+    const hint = installed.length === 0
+      ? `No Ollama models installed. Pull one: ollama pull ${preferred}`
+      : `No LLM provider reachable. Default model "${preferred}" is not installed; available: ${installed.join(', ')}`;
     return {
-      output: `[STUB] ${step.agent}/${step.action}: No LLM provider available. Install Ollama or configure LiteLLM.`,
+      output: `[STUB] ${step.agent}/${step.action}: ${hint}`,
       provider: 'stub',
       model: 'none',
     };
@@ -1613,6 +1607,7 @@ chat.registerRoutes(app, {
   parseCookies,
   queenNodeId: process.env.BORGCLAW_NODE_ID || 'queen',
   setAnnounceInterval,
+  hiveSecret: HIVE_SECRET,
 });
 
 // ============================================================
@@ -1938,9 +1933,12 @@ startAnnounceTimer();
 // BOOT
 // ============================================================
 
-app.listen(PORT, '0.0.0.0', () => {
+app.listen(PORT, QUEEN_BIND, () => {
   activity.log({ type: 'queen_started', version: VERSION, node_id: QUEEN_NODE_ID, profile: QUEEN_PROFILE });
-  console.log(`[QUEEN] BorgClaw Queen v${VERSION} listening on http://0.0.0.0:${PORT}`);
+  console.log(`[QUEEN] BorgClaw Queen v${VERSION} listening on http://${QUEEN_BIND}:${PORT}`);
+  if (QUEEN_BIND === '127.0.0.1') {
+    console.log('[QUEEN] Bound to loopback only. Set BORGCLAW_BIND_LAN=1 to listen on all interfaces.');
+  }
   console.log(`[QUEEN] Dashboard:  http://localhost:${PORT}/dashboard`);
   console.log(`[QUEEN] Chat:       POST http://localhost:${PORT}/api/chat`);
   console.log(`[QUEEN] API:        http://localhost:${PORT}/api/status`);
@@ -1950,7 +1948,7 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(`[QUEEN] Data dir:   ${DATA_DIR}`);
   console.log(`[QUEEN] MCP roots:  ${MCP_FS_ROOTS.join(', ')}`);
 
-  if (bonjourInstance) {
+  if (bonjourInstance && process.env.BORGCLAW_BIND_LAN === '1') {
     try {
       bonjourService = bonjourInstance.publish({
         name: 'borgclaw-queen',

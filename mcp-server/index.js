@@ -80,7 +80,7 @@ async function queen(method, path, body) {
 const TOOLS = [
   {
     name: 'borgclaw_chat',
-    description: 'Talk to the Queen. She can both respond and act — set contribution dials, run workflows, halt the hive, approve items, read files, and more. Natural language control of the entire hive.',
+    description: 'Talk to the Queen. She can respond and act — set contribution dials, run workflows, halt the hive, read files, and more. Approvals are owner-only (dashboard or CLI), not via MCP.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -130,29 +130,6 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {},
-    },
-  },
-  {
-    name: 'borgclaw_approve',
-    description: 'Approve a pending item in the governance queue (Law Two). Resumes any workflow waiting on this approval.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'Approval item ID' },
-      },
-      required: ['id'],
-    },
-  },
-  {
-    name: 'borgclaw_reject',
-    description: 'Reject a pending item in the governance queue with an optional reason.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'Approval item ID' },
-        reason: { type: 'string', description: 'Optional rejection reason' },
-      },
-      required: ['id'],
     },
   },
   {
@@ -208,14 +185,6 @@ const handlers = {
 
   async borgclaw_list_drones() {
     return queen('GET', '/api/nodes');
-  },
-
-  async borgclaw_approve({ id }) {
-    return queen('POST', `/api/approvals/${encodeURIComponent(id)}/approve`);
-  },
-
-  async borgclaw_reject({ id, reason }) {
-    return queen('POST', `/api/approvals/${encodeURIComponent(id)}/reject`, { reason });
   },
 
   async borgclaw_halt() {
