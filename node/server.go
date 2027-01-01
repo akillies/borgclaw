@@ -72,21 +72,7 @@ func NewServer(cfg Config, metrics *MetricsCollector, ollama *OllamaClient, thro
 	mux.HandleFunc("GET /knowledge/search", s.handleKnowledgeSearch)
 	mux.HandleFunc("GET /screensaver", s.handleScreensaver)
 
-	var handler http.Handler = mux
-	if cfg.HiveSecret != "" {
-		handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			switch r.URL.Path {
-			case "/", "/health", "/chat", "/metrics/prom", "/screensaver":
-				mux.ServeHTTP(w, r)
-				return
-			}
-			if r.Header.Get("Authorization") != "Bearer "+cfg.HiveSecret {
-				http.Error(w, `{"error":"unauthorized"}`, 401)
-				return
-			}
-			mux.ServeHTTP(w, r)
-		})
-	}
+	handler := authMiddleware(cfg.HiveSecret, mux)
 
 	s.httpServer = &http.Server{
 		Addr: cfg.ListenAddr, Handler: handler,

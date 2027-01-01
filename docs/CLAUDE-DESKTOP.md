@@ -1,6 +1,6 @@
 # Claude Desktop Integration
 
-Connect Claude Desktop to your BorgClaw hive. Once configured, Claude gains 10 tools that give it full control of the hive — talk to the Queen, dispatch tasks to drones, trigger workflows, approve governance items, read files, and fetch web content.
+Connect Claude Desktop to your BorgClaw hive. Once configured, Claude gains MCP tools to talk to the Queen, dispatch tasks to drones, trigger workflows, read files, and fetch web content. Governance approvals stay owner-only (dashboard or CLI), not on the MCP bridge.
 
 The MCP server is a separate process from Queen. It is a thin HTTP proxy — Claude Desktop spawns it, sends tool calls over stdio, and the server forwards them to Queen's REST API.
 
@@ -92,9 +92,7 @@ Quit and reopen Claude Desktop. The BorgClaw tools should appear in the tools me
 | `borgclaw_run_workflow` | Trigger a workflow by name (morning-briefing, signal-scan, etc). |
 | `borgclaw_dispatch_task` | Send a task to the best available drone (or a specific one). |
 | `borgclaw_list_drones` | List all drones with status, models, metrics, contribution levels. |
-| `borgclaw_approve` | Approve a pending governance item (Law Two). Resumes paused workflows. |
-| `borgclaw_reject` | Reject a pending governance item with an optional reason. |
-| `borgclaw_halt` | Emergency stop. All drones to 0%, workflows cancel, approvals reject. |
+| `borgclaw_halt` | Emergency stop. All drones to 0%, workflows cancel, pending approvals reject. |
 | `borgclaw_read_file` | Read a file via Queen's sandboxed MCP filesystem. |
 | `borgclaw_fetch_url` | Fetch web content via Queen's sandboxed MCP fetch. |
 
@@ -119,10 +117,10 @@ Claude calls `borgclaw_chat` — the Queen sets the contribution dial AND trigge
 
 Claude calls `borgclaw_dispatch_task` with the right parameters.
 
-**Approve governance items:**
-> "Show me pending approvals and approve the first one."
+**Pending approvals:**
+> "How many approvals are waiting?"
 
-Claude calls `borgclaw_status` to check pending count, then `borgclaw_approve` to clear it.
+Claude calls `borgclaw_status`. Approve or reject from the Queen dashboard or `./borgclaw` CLI (not via MCP).
 
 **Emergency stop:**
 > "Halt the hive immediately."

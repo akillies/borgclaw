@@ -51,7 +51,7 @@ cd borgclaw
 ./borgclaw start
 ```
 
-Queen boots at `http://localhost:9090/dashboard`. Note your IP address.
+Queen and a local drone start on loopback (`http://127.0.0.1:9090/dashboard`). Run `./borgclaw secret` once to view the hive credential (stored in `data/hive-identity.json`, mode `0600`). For LAN exposure, set `BORGCLAW_BIND_LAN=1` before starting.
 
 ```bash
 ./borgclaw status      # cluster health

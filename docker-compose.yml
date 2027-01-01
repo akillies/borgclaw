@@ -41,8 +41,8 @@ services:
     image: nats:2.10-alpine
     container_name: borgclaw-nats
     ports:
-      - "4222:4222"     # Client connections
-      - "8222:8222"     # HTTP monitoring dashboard
+      - "127.0.0.1:4222:4222"
+      - "127.0.0.1:8222:8222"
     command: >
       --jetstream
       --store_dir /data
@@ -70,7 +70,7 @@ services:
     image: ghcr.io/berriai/litellm:main-v1.63.14.dev1
     container_name: borgclaw-litellm
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     volumes:
       - ./config/litellm.yaml:/app/config.yaml:ro
     command: --config /app/config.yaml --port 4000
@@ -100,7 +100,7 @@ services:
     image: binwiederhier/ntfy:latest
     container_name: borgclaw-ntfy
     ports:
-      - "2586:80"
+      - "127.0.0.1:2586:80"
     command: serve
     environment:
       - NTFY_BASE_URL=http://localhost:2586
@@ -146,7 +146,7 @@ services:
     volumes:
       - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
-      - "9099:9090"
+      - "127.0.0.1:9099:9090"
     restart: unless-stopped
 
   # ============================================================
@@ -158,7 +158,7 @@ services:
     image: grafana/grafana:latest
     container_name: borgclaw-grafana
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-borgclaw}
     restart: unless-stopped

@@ -236,8 +236,17 @@ Application-level sandboxing is implemented (see SANDBOX section above). The nex
 ### Hive Halt (Panic Button)
 `POST /api/hive/halt` — Queen broadcasts HALT to all nodes. All tasks drop, all contributions go to 0%, all pending approvals are rejected. Dashboard red button. Also available via CLI: `./borgclaw halt`.
 
-### Node Authentication
-Currently, any machine that knows Queen's IP can register. Planned: a shared hive secret (generated at bootstrap, stored in `hive-identity.json` which is gitignored). Nodes present the secret in the heartbeat header. Queen rejects unrecognized nodes.
+### Network binding
+Queen, drones, Docker middleware, and Ollama default to loopback (`127.0.0.1`). Set `BORGCLAW_BIND_LAN=1` to bind on all interfaces for LAN fleets. Remote `borgclaw deploy` accepts `--lan` for the same opt-in on workers.
+
+### Drone HTTP authentication
+Drones require the hive secret on every route except loopback `GET /health`. Drones refuse to start without a secret. Queen stores the secret in `data/hive-identity.json` (mode `0600`); use `./borgclaw secret` to view it.
+
+### MCP governance split
+The MCP stdio bridge cannot approve or reject governance items. Agents may queue work; the operator approves from the dashboard, ntfy, or CLI.
+
+### Node Authentication (Queen registry)
+Queen still accepts heartbeats that present the shared hive secret in the `Authorization` header. Tightening registration policy (reject unknown secrets on first contact) remains on the roadmap.
 
 ### Encrypted Transport
 Currently all node-Queen communication is plain HTTP on LAN. Planned: mTLS between Queen and nodes, or Tailscale mesh which encrypts at the network layer. For LAN-only deployments, the threat model is low. For remote nodes, encryption is mandatory.

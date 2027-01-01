@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'cursor/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Queen unit tests
+        working-directory: services/queen
+        run: |
+          npm ci
+          npm test
+
+      - name: Drone unit tests
+        working-directory: node
+        run: go test ./...
+
+      - name: MCP policy tests
+        working-directory: mcp-server
+        run: node --test test/mcp-tools.test.js
+
+      - name: Single-machine integration smoke
+        run: bash scripts/ci-integration.sh
